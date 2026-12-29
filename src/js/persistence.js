@@ -81,12 +81,55 @@ export const loadLocalStorageSphereData = () => {
   setSignalCounter();
 }
 
+const SIGNAL_IMAGE = -53;
+const SIGNAL_BALL = -52;
+const SIGNAL_START = -14;
+const SIGNAL_END = -15;
+const SIGNAL_SEP = -3;
+const SIGNAL_NEG = -1;
+const SIGNAL_DEC = -10;
+
+const PRECISION = 10000;
+
+function numberToSignals(num) {
+  let o = [];
+  if (num < 0) o.push(SIGNAL_NEG);
+  num = Math.abs(num);
+  let integer_comp = Math.floor(num);
+  let frac_comp = Math.round((num - integer_comp) * PRECISION);
+
+  if (frac_comp >= PRECISION) {
+    integer_comp += 1;
+    frac_comp = 0;
+  }
+
+  let int_string = String(integer_comp);
+  for (let i = 0; i < int_string.length; i++) {
+    const digit = int_string.charAt(i);
+    o.push(parseInt(digit));
+  }
+
+  if (frac_comp == 0)
+    return o;
+  let frac_string = String(frac_comp);
+  while (frac_string.endsWith("0"))
+    frac_string = frac_string.substring(0, frac_string.length - 1);
+  if (frac_string.length == 0)
+    return o
+  o.push(SIGNAL_DEC)
+  for (let i = 0; i < frac_string.length; i++) {
+    const digit = frac_string.charAt(i);
+    o.push(parseInt(digit));
+  }
+  return o
+}
+
 // Takes the mesh spheredata and transforms it into a valid render array
 export const getCurrentSignals = () => {
   if (sphereData.length == 0) {
     return false;
   }
-  let res = [-53, -14];
+  let res = [SIGNAL_IMAGE, SIGNAL_START];
   sphereData.forEach((element) => {
     element.mesh.geometry.computeBoundingSphere();
     const geometryRadius = element.mesh.geometry.boundingSphere.radius;
@@ -100,29 +143,15 @@ export const getCurrentSignals = () => {
       p.z,
       geometryRadius * 2
     ].map(v => {
-      let resArray = []
-      // Set negative signal if applicable
-      if (v < 0) {
-        resArray.push(-1)
-      }
-      v = Math.abs(v);
-      v = Number(v.toFixed(1));  // REQUIRED OR THE EXPORTS TRUNCATE WHEN GLOBAL SELECT AND IT MESSES EVERYTHING UP
-      const stringV = v.toString();
-      if (stringV.includes(".")) {
-        const decimalIndex = stringV.indexOf(".");
-        resArray.push(Number(stringV.slice(0, decimalIndex))); // Push the number before the .
-        resArray.push(-10);
-        resArray.push(Number(stringV[decimalIndex + 1]));
-      } else {
-        resArray.push(v)
-      }
-      return resArray; 
+      return numberToSignals(v); 
     });
 
-    res = res.concat([-52, ...posX, -3, ...posY, -3, ...posZ, -3, ...diameter, -3, element.color, -3])
+    res = res.concat([SIGNAL_BALL, ...posX, SIGNAL_SEP, ...posY, SIGNAL_SEP, ...posZ, SIGNAL_SEP, ...diameter, SIGNAL_SEP]);
+    res = res.concat(numberToSignals(element.color));
+    res.push(SIGNAL_SEP);
   });
   res.pop();
-  res.push(-15);
+  res.push(SIGNAL_END);
   return res;
 }
 
@@ -136,11 +165,7 @@ export const sphereDataToExportSignals = () => {
   const res = getCurrentSignals();
   let signals = "";
   res.forEach(element => {
-    if (element < 0) {
-      signals += "|" + element.toString() + " ";
-    } else {
-      signals += element.toString() + " ";
-    }
+    signals += "|" + element.toString() + " ";
   });
   console.log(signals)
   return signals;
@@ -178,8 +203,8 @@ export const setSignalCounter = () => {
   const count = getCurrentSignals();
   const newSignalCount = count ? count.length : 0;
   $("#signalAmount").innerHTML = newSignalCount;
-  if (currentSignalCount <= 2000 && newSignalCount > 2000) {
-    alert("Warning: You are over the 2000 signal limit. You can still edit the model, but the model cannot be sent in the DSCR unless the signal count is 2000 or below.")
+  if (currentSignalCount <= 3000 && newSignalCount > 3000) {
+    alert("Warning: You are over the 3000 signal limit. You can still edit the model, but the model cannot be sent in the DSCR unless the signal count is 3000 or below.")
   }
   setCurrentSignalCount(newSignalCount);
 }
