@@ -19,7 +19,7 @@ Models can be imported and exported as strings - which are compatible with the [
 ## Current Features
 
 - Creation and deletion of spheres
-- Movement up to a resolution of 0.1 units
+- Movement up to a resolution of 0.01 units
 - Changing volume and colour
 - Duplication
 - Undo/Redo change history
@@ -40,5 +40,7 @@ Models can be imported and exported as strings - which are compatible with the [
 Thank you to Dixonary for the base website template and logic used for the translation and dictionary!
 
 Thanks to ElNico for loads of help fiddling with the color palette, writing custom code for it and helping me debug my shoddy code.
+
+Thank you astro for fixing up some of my ugly code and adding better decimal support after the server update.
 
 And thanks to applesinmypants for taking the time to help us get the colours accurate.
