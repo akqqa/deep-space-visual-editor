@@ -108,108 +108,134 @@ export const parseText = (text) => {
   }
 }
 
+const SIGNAL_IMAGE = -53;
+const SIGNAL_BALL = -52;
+const SIGNAL_START = -14;
+const SIGNAL_END = -15;
+const SIGNAL_SEP = -3;
+const SIGNAL_NEG = -1;
+const SIGNAL_DEC = -10;
+
 // Returns the spheredata in a nicer format for rendering
 export const parseSphereData = (message) => {
   // CHECK IF RENDER IN DICTIONARY
-  if (!dict[-53]) {
+  if (!dict[SIGNAL_IMAGE])
     return false;
-  }
+
   try {
-    if (!message.includes(-53)) { // If no image signal, doesn't contain an image
+    // If no image signal, doesn't contain an image
+    if (!message.includes(SIGNAL_IMAGE))
       return false;
-    }
-    if (message.filter(x => x == -53).length > 1) { // If multiple image signals, invalid
-      return false;
-    }
 
-    // Get position of -53 signal
-    const imagePos = message.indexOf(-53);
-    if (message[imagePos + 1] != -14) {
-      return false;
-    }
-
-    const finalIndex = message.indexOf(-15, imagePos + 2);
-    if (finalIndex == -1) { // Mismatched brackets around image
-      return false;
-    }
-
-    // Now we have the start and end of the "image", so we can check everything in between matches the pattern!
-    let check = true;
-    let current = imagePos + 2;
+    let current = 0;
     let allSpheres = [];
-    while (check) {
-      let currSphere = [];
-      // If not followed by "sphere" then fail
-      if (message[current++] != -52) {
-        return false;
-      }
-      // Check for 5 positive numbers that make a sphere
-      for (let i = 0; i < 4; i++) {
-        let negated = false;
-        let decimal = false;
-        let currentNumber;
-        let firstHalf = 0;
-        let secondHalf = 0;
-        if (message[current] == -1) { // Consumes negation if present for first 3
-          current++;
-          negated = true;
-        }
-        firstHalf = message[current];
-        // Check positive
-        if (message[current++] < 0) {
-          return false;
-        }
-        // Check for decimal
-        if (message[current] == -10) { // Consumes decimal point
-          current++;
-          decimal = true;
+    let lastCheckedImage = -1;
+    // outer while loop to find image starts
+    while (current < message.length) {
+      allSpheres = [];
+      if (lastCheckedImage == current) current++;
+      current = message.indexOf(SIGNAL_IMAGE, current);
+      lastCheckedImage = current;
+      if (current == -1) return false;
+      if (message[++current] != SIGNAL_START) continue;
 
-          secondHalf = message[current];
-          // Check next is positive as it is the next number after a decimal
-          if (message[current++] < 0) {
-            return false;
+      // inner while loop to read data
+      while (current < message.length) {
+        let error = false; // flag for breaking from this loop to be used in a later for loop
+        let currentSphere = [];
+        // If not followed by "sphere" then fail
+        if (message[++current] != SIGNAL_BALL) {
+          break;
+        }
+
+        // Check for 5 numbers that make a sphere
+
+        // checks the first 4 numbers with decimal support
+        for (let i = 0; i < 4; i++) {
+          let negated = false;
+          let decimal = false;
+          let numString = "";
+          current++;
+          // Consume negation if present for first 3
+          // Cancel if the radius is negative
+          if (message[current] == SIGNAL_NEG) {
+            if (i < 3) {
+              current++;
+              negated = true;
+            }
+            else {
+              error = true;
+              break;
+            }
           }
-        }
+          // Add integer portion
+          while (message[current] >= 0) {
+            numString += String(message[current]);
+            current++;
+          }
+          // Check for decimal
+          if (message[current] == SIGNAL_DEC) {
+            // Consumes decimal point
+            current++;
+            decimal = true;
+            numString += ".";
+          }
+          // Add fractional portion
+          while (decimal && message[current] >= 0) {
+            numString += String(message[current]);
+            current++;
+          }
 
-        // Treat negation and decimals
-        if (decimal) {
-          currentNumber = parseFloat(`${firstHalf}.${secondHalf}`);
-        } else {
-          currentNumber = firstHalf;
-        }
-        // Put number into the currSphere array
-        if (negated) {
-          currSphere.push(-currentNumber);
-        } else {
-          currSphere.push(currentNumber);
-        }
+          let currentNumber = parseFloat(numString);
+          if (isNaN(currentNumber)) {
+            error = true;
+            break;
+          }
+          // Treat negation
+          // Put number into the currentSphere array
+          currentSphere.push(currentNumber * (negated ? -1 : 1));
 
-        if (message[current++] != -3) {
-          return false;
-        }
-      }
-      // Check final pos number and bracket, also enforce less than 64
-      if (message[current] < 0 || message[current] > 64) {
-        return false;
-      }
-      currSphere.push(message[current]);
-      current++;
-      allSpheres.push(currSphere);
-      if (message[current] === -3) {
+          if (message[current] != SIGNAL_SEP) {
+            error = true;
+            break;
+          }
+        } // for loop for checking first 4 numbers as decimals
+        if (error || message[current] != SIGNAL_SEP) break;
         current++;
-        check = true;
-      } else {
-        // If not a closing brace, failure
-        if (message[current] != -15) {
-          return false;
+        let numString = "";
+        while (message[current] >= 0) {
+          numString += String(message[current]);
+          current++;
         }
-        check = false;
-      }
-    }
+        let color = parseInt(numString);
+        if (isNaN(color) || color < 0 || color > 64) break;
+        // Check final pos number and bracket, also enforce less than 64
 
+        currentSphere.push(color);
+        allSpheres.push(currentSphere);
+        // early break to prevent oob errors from cancelling perfectly valid images
+        if (current >= message.length) break;
+        // check next sphere
+        if (message[current] === SIGNAL_SEP) {
+          continue;
+        }
+        // If not a closing brace or end of transmission, failure
+        if (message[current] != SIGNAL_END) {
+          break;
+        }
+        else {
+          // if it ends with |-15, exit both while loops
+          current = message.length; // sets the condition of outer loop to false; break from the outer while loop as well
+          break;
+        }
+      } // inner while loop to read data
+    } // outer while loop to find image starts
+
+    console.log("ALLSPHERES")
+    console.log(allSpheres)
     return allSpheres; // Returns a nice 2d array of 5-number sphere data
-
-  } catch {
+  }
+  catch (error) {
     return false;
   }
 }
