@@ -171,6 +171,7 @@ export const selectSphere = (sphere) => {
   $("#group-parameters").setAttribute("data-disabled", "true");
   $("#sphereNumber").removeAttribute("hidden");
   // Set volume and color parameters to the correct values! (xyz are handled already but i cant remember where?? lol oh well)
+  // theyre in line 395 of editor.js, its a side effect of it affecting the transformer(?)
   sphere.geometry.computeBoundingSphere();
   const geometryDiameter = sphere.geometry.boundingSphere.radius * 2;
   $("#volumeAmount").value = Number(geometryDiameter.toFixed(1));

@@ -105,7 +105,7 @@ const getGradientColor = function (start_color, end_color, percent) {
 // Event listeners for sphere parameters changing
 $("#posX").addEventListener("change", (event) => {
   addToHistory();
-  const num = Math.min(Math.max(Number(Number(event.target.value).toFixed(1)), minX), maxX);
+  const num = Math.min(Math.max(Number(Number(event.target.value).toFixed(2)), minX), maxX);
   event.target.value = num;
   currentSpheres[0].position.x = Number(event.target.value);
   setLocalStorageSphereData();
@@ -113,7 +113,7 @@ $("#posX").addEventListener("change", (event) => {
 });
 $("#posY").addEventListener("change", (event) => {
   addToHistory();
-  const num = Math.min(Math.max(Number(Number(event.target.value).toFixed(1)), minY), maxY);
+  const num = Math.min(Math.max(Number(Number(event.target.value).toFixed(2)), minY), maxY);
   event.target.value = num;
   currentSpheres[0].position.z = -Number(event.target.value);
   setLocalStorageSphereData();
@@ -121,7 +121,7 @@ $("#posY").addEventListener("change", (event) => {
 });
 $("#posZ").addEventListener("change", (event) => {
   addToHistory();
-  const num = Math.min(Math.max(Number(Number(event.target.value).toFixed(1)), minZ), maxZ);
+  const num = Math.min(Math.max(Number(Number(event.target.value).toFixed(2)), minZ), maxZ);
   event.target.value = num;
   currentSpheres[0].position.y = Number(event.target.value);
   setLocalStorageSphereData();
@@ -129,7 +129,7 @@ $("#posZ").addEventListener("change", (event) => {
 });
 $("#volumeAmount").addEventListener("change", (event) => {
   addToHistory();
-  const num = Math.min(Math.max(Number(Number(event.target.value).toFixed(1)), minVol), maxVol);
+  const num = Math.min(Math.max(Number(Number(event.target.value).toFixed(2)), minVol), maxVol);
   event.target.value = num;
   currentSpheres[0].geometry.dispose();
   currentSpheres[0].geometry = new THREE.SphereGeometry(num / 2);
@@ -200,7 +200,7 @@ $("#groupColorSlider").addEventListener("mousedown", () => {
 // Event listeners for group parameters changing
 $("#groupPosX").addEventListener("change", (event) => {
   addToHistory();
-  const num = Math.min(Math.max(Number(Number(event.target.value).toFixed(1)), minX), maxX);
+  const num = Math.min(Math.max(Number(Number(event.target.value).toFixed(2)), minX), maxX);
   event.target.value = num;
   groupObject.position.x = Number(event.target.value);
   setLocalStorageSphereData();
@@ -208,7 +208,7 @@ $("#groupPosX").addEventListener("change", (event) => {
 });
 $("#groupPosY").addEventListener("change", (event) => {
   addToHistory();
-  const num = Math.min(Math.max(Number(Number(event.target.value).toFixed(1)), minY), maxY);
+  const num = Math.min(Math.max(Number(Number(event.target.value).toFixed(2)), minY), maxY);
   event.target.value = num;
   groupObject.position.z = -Number(event.target.value);
   setLocalStorageSphereData();
@@ -216,7 +216,7 @@ $("#groupPosY").addEventListener("change", (event) => {
 });
 $("#groupPosZ").addEventListener("change", (event) => {
   addToHistory();
-  const num = Math.min(Math.max(Number(Number(event.target.value).toFixed(1)), minZ), maxZ);
+  const num = Math.min(Math.max(Number(Number(event.target.value).toFixed(2)), minZ), maxZ);
   event.target.value = num;
   groupObject.position.y = Number(event.target.value);
   setLocalStorageSphereData();
@@ -395,16 +395,16 @@ export const initialiseEditor = () => {
     if (currentSpheres.length == 1) {
       // Update parameters in ui
       let p = toAlien(currentSpheres[0].position.x, currentSpheres[0].position.y, currentSpheres[0].position.z);
-      $("#posX").value = p.x.toFixed(1);
-      $("#posY").value = p.y.toFixed(1);
-      $("#posZ").value = p.z.toFixed(1);
+      $("#posX").value = p.x.toFixed(2);
+      $("#posY").value = p.y.toFixed(2);
+      $("#posZ").value = p.z.toFixed(2);
     } else if (currentSpheres.length > 1) {
       let worldPos = new THREE.Vector3();
       groupObject.getWorldPosition(worldPos);
       let p = toAlien(worldPos.x, worldPos.y, worldPos.z);
-      $("#groupPosX").value = p.x.toFixed(1);
-      $("#groupPosY").value = p.y.toFixed(1);
-      $("#groupPosZ").value = p.z.toFixed(1);
+      $("#groupPosX").value = p.x.toFixed(2);
+      $("#groupPosY").value = p.y.toFixed(2);
+      $("#groupPosZ").value = p.z.toFixed(2);
     }
 
   })
